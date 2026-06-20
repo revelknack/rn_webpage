@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>株式会社Revelknack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;400;600;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #C8E8F8;
+    --bg-sec:   #B0D8F0;
+    --bg-dark:  #072B42;
+    --sky:      #0077A8;
+    --sky-lt:   #00A8CC;
+    --sky-pale: #5BC4DF;
+    --navy:     #011E30;
+    --mid:      #005F8A;
+    --text:     #011E30;
+    --sub:      #1A5470;
+    --muted:    #3A8AAA;
+    --border:   rgba(0,119,168,0.30);
+    --white:    #FFFFFF;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center;
+    padding: 18px 60px;
+    background: rgba(180,220,245,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0,150,199,0.15);
+    gap: 48px;
+  }
+  .nav-logo { margin-right: auto; }
+  .nav-logo svg { height: 48px; width: auto; }
+  .nav-links { display: flex; gap: 40px; }
+  .nav-links a {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 11px; font-weight: 400;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--sub); text-decoration: none;
+    transition: color .3s;
+  }
+  .nav-links a:hover { color: var(--sky); }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 140px 60px 80px;
+    position: relative; overflow: hidden;
+    background: linear-gradient(140deg, #C8E8F8 0%, #A8D8F0 55%, #7BBFE8 100%);
+  }
+  .hero-wave {
+    position: absolute; right: -80px; top: 50%;
+    transform: translateY(-50%);
+    width: 55vw; height: 55vw; max-width: 700px; max-height: 700px;
+    opacity: 0.18;
+  }
+  .hero-dots {
+    position: absolute; inset: 0; opacity: 0.35;
+    background-image: radial-gradient(circle, #0096C7 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 70% 80% at 80% 50%, black 0%, transparent 80%);
+  }
+  .hero-logo-topleft {
+    position: absolute; top: 96px; left: 60px;
+    opacity: 0; animation: fadeUp .8s .1s forwards;
+  }
+  .hero-logo-topleft svg { height: 52px; width: auto; }
+  .hero-tag {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 11px; font-weight: 400;
+    letter-spacing: 5px; text-transform: uppercase;
+    color: var(--sky); margin-bottom: 28px; position: relative;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: fadeUp .8s .3s forwards;
+  }
+  .hero-tag::before {
+    content: ''; display: block;
+    width: 40px; height: 1.5px; background: var(--sky);
+  }
+  .hero-headline {
+    font-family: 'Exo 2', sans-serif;
+    font-size: clamp(38px, 6.5vw, 84px);
+    font-weight: 200; line-height: 1.1;
+    letter-spacing: -1px; color: var(--navy);
+    position: relative;
+    opacity: 0; animation: fadeUp .9s .5s forwards;
+  }
+  .hero-headline strong {
+    font-weight: 800;
+    background: linear-gradient(120deg, var(--sky) 0%, var(--sky-lt) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    max-width: 520px;
+    font-size: 15px; font-weight: 300;
+    line-height: 2.1; color: var(--sub);
+    margin-top: 32px; position: relative;
+    opacity: 0; animation: fadeUp .9s .7s forwards;
+  }
+  .hero-cta {
+    display: flex; gap: 16px; margin-top: 48px; position: relative;
+    opacity: 0; animation: fadeUp .9s .9s forwards;
+  }
+  .btn-primary {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--white); background: var(--sky);
+    border: none; padding: 16px 36px;
+    cursor: pointer; text-decoration: none;
+    transition: all .3s; display: inline-block;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    box-shadow: 0 8px 24px rgba(0,150,199,0.3);
+  }
+  .btn-primary:hover {
+    background: var(--mid);
+    box-shadow: 0 12px 32px rgba(0,150,199,0.4);
+    transform: translateY(-1px);
+  }
+  .btn-outline {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 12px; font-weight: 400;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--sky); background: transparent;
+    border: 1.5px solid var(--sky); padding: 16px 36px;
+    cursor: pointer; text-decoration: none;
+    transition: all .3s; display: inline-block;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-outline:hover { background: rgba(0,150,199,0.08); }
+  .hero-scroll {
+    position: absolute; bottom: 48px; left: 60px;
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 10px; letter-spacing: 4px;
+    color: var(--muted); text-transform: uppercase;
+    opacity: 0; animation: fadeUp .9s 1.2s forwards;
+  }
+  .scroll-line {
+    width: 60px; height: 1px;
+    background: linear-gradient(to right, var(--muted), transparent);
+    animation: scrollPulse 2s 1.5s infinite;
+  }
+
+  /* ─── SECTION SHARED ─── */
+  section { padding: 110px 60px; }
+  .section-label {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 10px; font-weight: 400;
+    letter-spacing: 6px; text-transform: uppercase;
+    color: var(--sky);
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .section-label::before {
+    content: ''; display: block;
+    width: 28px; height: 1.5px; background: var(--sky);
+  }
+  .section-title {
+    font-family: 'Exo 2', sans-serif;
+    font-size: clamp(26px, 4vw, 46px);
+    font-weight: 200; line-height: 1.2;
+    color: var(--navy); margin-bottom: 14px;
+  }
+  .section-title strong { font-weight: 700; }
+
+  /* ─── SERVICES ─── */
+  #services { background: linear-gradient(160deg, #B0D8F0 0%, #C8E8F8 100%); }
+  .services-header { max-width: 600px; margin-bottom: 64px; }
+  .services-desc { font-size: 15px; line-height: 2; color: var(--sub); margin-top: 14px; }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .service-card {
+    position: relative; padding: 44px 36px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden; transition: all .35s; cursor: default;
+    box-shadow: 0 2px 12px rgba(0,150,199,0.06);
+  }
+  .service-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(to right, var(--sky), var(--sky-lt));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .35s;
+  }
+  .service-card:hover { box-shadow: 0 8px 32px rgba(0,150,199,0.14); transform: translateY(-3px); }
+  .service-card:hover::after { transform: scaleX(1); }
+  .service-num {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 3px; color: var(--sky-lt);
+    margin-bottom: 20px; display: block;
+  }
+  .service-icon { width: 44px; height: 44px; margin-bottom: 20px; }
+  .service-name {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 17px; font-weight: 600;
+    color: var(--navy); margin-bottom: 10px; line-height: 1.35;
+  }
+  .service-text { font-size: 13px; font-weight: 300; line-height: 1.9; color: var(--sub); }
+
+  /* ─── ABOUT ─── */
+  #about {
+    background: var(--white);
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center; padding: 110px 60px;
+  }
+  .about-visual {
+    position: relative; display: flex;
+    justify-content: center; align-items: center; min-height: 400px;
+  }
+  .about-circle-lg {
+    position: absolute; width: 340px; height: 340px; border-radius: 50%;
+    border: 1px solid rgba(0,150,199,0.15);
+    animation: spinSlow 25s linear infinite;
+  }
+  .about-circle-sm {
+    position: absolute; width: 240px; height: 240px; border-radius: 50%;
+    border: 1px dashed rgba(0,150,199,0.25);
+    animation: spinSlow 18s linear infinite reverse;
+  }
+  .about-logo-wrap {
+    position: relative; z-index: 2;
+    background: var(--bg); border-radius: 16px;
+    padding: 32px 40px;
+    box-shadow: 0 12px 40px rgba(0,150,199,0.12);
+    border: 1px solid var(--border);
+  }
+  .about-logo-wrap svg { width: 260px; height: auto; }
+  .about-body {
+    font-size: 15px; font-weight: 300;
+    line-height: 2.1; color: var(--sub);
+    margin-top: 20px; margin-bottom: 40px;
+  }
+  .company-info { border-top: 1px solid rgba(0,150,199,0.15); }
+  .info-row {
+    display: grid; grid-template-columns: 130px 1fr;
+    gap: 16px; align-items: start;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(0,150,199,0.1);
+  }
+  .info-label {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 10px; font-weight: 400;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--sky); padding-top: 2px;
+  }
+  .info-value { font-size: 14px; font-weight: 300; line-height: 1.8; color: var(--text); }
+
+  /* ─── CONTACT ─── */
+  #contact {
+    background: linear-gradient(160deg, #B0D8F0 0%, #C8E8F8 100%);
+    text-align: center; padding: 120px 60px;
+  }
+  #contact .section-label { justify-content: center; }
+  #contact .section-label::before { display: none; }
+  .contact-title {
+    font-family: 'Exo 2', sans-serif;
+    font-size: clamp(28px, 4.5vw, 54px);
+    font-weight: 200; color: var(--navy);
+    margin-bottom: 20px; line-height: 1.2;
+  }
+  .contact-title strong { font-weight: 700; }
+  .contact-sub {
+    font-size: 15px; font-weight: 300; line-height: 2; color: var(--sub);
+    margin-bottom: 48px; max-width: 480px;
+    margin-left: auto; margin-right: auto;
+  }
+  .contact-form-wrap {
+    max-width: 760px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 24px; text-align: left;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-label {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 10px; font-weight: 400;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--sub); display: flex; align-items: center; gap: 8px;
+  }
+  .required {
+    font-size: 9px; letter-spacing: 1px;
+    color: var(--sky); background: rgba(0,150,199,0.08);
+    padding: 2px 6px; border: 1px solid rgba(0,150,199,0.25);
+  }
+  .form-input {
+    background: var(--white);
+    border: 1px solid rgba(0,150,199,0.25);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px; font-weight: 300;
+    padding: 13px 16px; outline: none; width: 100%;
+    transition: border-color .3s, box-shadow .3s; border-radius: 2px;
+  }
+  .form-input::placeholder { color: var(--muted); }
+  .form-input:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(0,150,199,0.1); }
+  .select-wrap { position: relative; }
+  .form-select {
+    appearance: none; -webkit-appearance: none;
+    background: var(--white); border: 1px solid rgba(0,150,199,0.25);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px; font-weight: 300;
+    padding: 13px 48px 13px 16px; outline: none; width: 100%; cursor: pointer;
+    transition: border-color .3s, box-shadow .3s; border-radius: 2px;
+  }
+  .form-select:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(0,150,199,0.1); }
+  .form-select option { background: var(--white); color: var(--text); }
+  .select-arrow {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%); pointer-events: none; width: 14px;
+  }
+  .form-submit-wrap { display: flex; justify-content: center; margin-top: 8px; }
+  .form-submit { min-width: 200px; padding: 18px 52px; font-size: 13px; }
+  .form-success {
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+    padding: 48px; background: rgba(0,150,199,0.05);
+    border: 1px solid rgba(0,150,199,0.2); border-radius: 2px;
+    text-align: center; animation: fadeUp .6s forwards;
+  }
+  .form-success p { font-size: 15px; font-weight: 300; line-height: 2; color: var(--text); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(0,150,199,0.2), transparent);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg-dark);
+    padding: 48px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 24px;
+    border-top: 3px solid var(--sky);
+  }
+  .footer-logo svg { height: 40px; }
+  .footer-info { font-size: 12px; font-weight: 300; color: rgba(255,255,255,0.55); line-height: 1.9; }
+  .footer-copy { font-family: 'Exo 2', sans-serif; font-size: 10px; font-weight: 400; letter-spacing: 2px; color: rgba(255,255,255,0.4); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-d1 { transition-delay: .1s; }
+  .reveal-d2 { transition-delay: .2s; }
+  .reveal-d3 { transition-delay: .3s; }
+  .reveal-d4 { transition-delay: .4s; }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section, #about { padding: 72px 24px; }
+    #hero { padding: 100px 24px 60px; }
+    #about { grid-template-columns: 1fr; gap: 40px; }
+    .about-visual { min-height: 200px; }
+    footer { padding: 36px 24px; flex-direction: column; align-items: flex-start; }
+    .hero-scroll { left: 24px; }
+    .hero-logo-topleft { left: 24px; }
+  }
+  @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <svg width="320" height="120" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(0,36)">
+        <polygon points="44,0 88,24 88,72 44,96 0,72 0,24" fill="none" stroke="#0096C7" stroke-width="1.8"/>
+        <polygon points="44,11 79,31 79,65 44,85 9,65 9,31" fill="none" stroke="#48CAE4" stroke-width="0.8" opacity="0.5"/>
+        <polygon points="44,24 66,36 66,60 44,72 22,60 22,36" fill="#9AD0EC"/>
+        <text x="44" y="57" font-family="'Exo 2',sans-serif" font-size="20" font-weight="700" fill="#0096C7" text-anchor="middle">RK</text>
+      </g>
+      <text x="112" y="72" font-family="'Exo 2',sans-serif" font-size="27" font-weight="200" fill="#023E58" letter-spacing="6">REVEL</text>
+      <text x="112" y="104" font-family="'Exo 2',sans-serif" font-size="27" font-weight="700" fill="#0096C7" letter-spacing="6">KNACK</text>
+      <line x1="112" y1="115" x2="330" y2="115" stroke="#ADE8F4" stroke-width="0.8"/>
+      <text x="112" y="132" font-family="'Exo 2',sans-serif" font-size="9" font-weight="400" fill="#7DAFC4" letter-spacing="5">INC.</text>
+    </svg>
+  </div>
+  <div class="nav-links">
+    <a href="#services">SERVICES</a>
+    <a href="#about">ABOUT</a>
+    <a href="#contact">CONTACT</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-dots"></div>
+  <svg class="hero-wave" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="250" cy="250" r="240" stroke="#0096C7" stroke-width="1"/>
+    <circle cx="250" cy="250" r="190" stroke="#48CAE4" stroke-width="0.7" stroke-dasharray="6 6"/>
+    <circle cx="250" cy="250" r="140" stroke="#ADE8F4" stroke-width="1.2"/>
+    <circle cx="250" cy="250" r="90" fill="rgba(0,150,199,0.05)" stroke="#0096C7" stroke-width="0.5"/>
+  </svg>
+
+  <div class="hero-logo-topleft">
+    <svg width="280" height="108" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(0,36)">
+        <polygon points="44,0 88,24 88,72 44,96 0,72 0,24" fill="none" stroke="#0096C7" stroke-width="1.8"/>
+        <polygon points="44,11 79,31 79,65 44,85 9,65 9,31" fill="none" stroke="#48CAE4" stroke-width="0.8" opacity="0.5"/>
+        <polygon points="44,24 66,36 66,60 44,72 22,60 22,36" fill="#9AD0EC"/>
+        <text x="44" y="57" font-family="'Exo 2',sans-serif" font-size="20" font-weight="700" fill="#0096C7" text-anchor="middle">RK</text>
+      </g>
+      <text x="112" y="72" font-family="'Exo 2',sans-serif" font-size="27" font-weight="200" fill="#023E58" letter-spacing="6">REVEL</text>
+      <text x="112" y="104" font-family="'Exo 2',sans-serif" font-size="27" font-weight="700" fill="#0096C7" letter-spacing="6">KNACK</text>
+      <line x1="112" y1="115" x2="330" y2="115" stroke="#ADE8F4" stroke-width="0.8"/>
+      <text x="112" y="132" font-family="'Exo 2',sans-serif" font-size="9" font-weight="400" fill="#7DAFC4" letter-spacing="5">INC.</text>
+    </svg>
+  </div>
+
+  <span class="hero-tag">株式会社Revelknack</span>
+  <h1 class="hero-headline">
+    ビジネスの可能性を、<br>
+    <strong>ともに広げる。</strong>
+  </h1>
+  <p class="hero-sub">
+    コールセンター運営からBPO、営業支援、IT開発まで。<br>
+    お客様のビジネス課題に、最適なソリューションを提供します。
+  </p>
+  <div class="hero-cta">
+    <a href="#services" class="btn-primary">サービスを見る</a>
+    <a href="#contact" class="btn-outline">お問い合わせ</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header reveal">
+    <div class="section-label">Services</div>
+    <h2 class="section-title">事業内容</h2>
+    <p class="services-desc">幅広い専門領域で、企業の成長と業務最適化を支援します。</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal reveal-d1">
+      <span class="service-num">01</span>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
+        <circle cx="18" cy="18" r="10" stroke="#0096C7" stroke-width="1.5"/>
+        <path d="M28 28 L40 40" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="5" fill="#ADE8F4"/>
+      </svg>
+      <div class="service-name">コールセンター<br>企画・運営・コンサルティング</div>
+      <p class="service-text">コールセンターの企画・設計から運営まで、トータルでサポート。お客様のニーズに合わせた最適なコンタクトセンターを構築します。</p>
+    </div>
+    <div class="service-card reveal reveal-d2">
+      <span class="service-num">02</span>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
+        <rect x="6" y="10" width="36" height="28" rx="3" stroke="#0096C7" stroke-width="1.5"/>
+        <path d="M14 20h20M14 28h14" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div class="service-name">BPO・アウトソーシング<br>事業</div>
+      <p class="service-text">業務請負・アウトソーシング・BPOにより、コア事業への集中と業務効率化を実現します。</p>
+    </div>
+    <div class="service-card reveal reveal-d3">
+      <span class="service-num">03</span>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
+        <path d="M8 36 L20 22 L28 30 L40 14" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="40" cy="14" r="3" fill="#48CAE4"/>
+      </svg>
+      <div class="service-name">営業戦略・営業代行<br>コンサルティング</div>
+      <p class="service-text">営業戦略の企画・立案から実行支援・営業代行まで。データドリブンなアプローチで売上拡大を強力にサポートします。</p>
+    </div>
+    <div class="service-card reveal reveal-d4">
+      <span class="service-num">04</span>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="18" r="7" stroke="#0096C7" stroke-width="1.5"/>
+        <path d="M10 40c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div class="service-name">人材派遣・職業紹介・<br>人材育成コンサルティング</div>
+      <p class="service-text">人材派遣・有料職業紹介に加え、教育・研修・育成プログラムで組織の人的資本強化を支援します。</p>
+    </div>
+    <div class="service-card reveal reveal-d1" style="grid-column: span 2;">
+      <span class="service-num">05</span>
+      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
+        <rect x="6" y="8" width="36" height="26" rx="3" stroke="#0096C7" stroke-width="1.5"/>
+        <path d="M16 40h16M24 34v6" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M14 20l6 6 8-10" stroke="#48CAE4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="service-name">情報通信システム・ソフトウェア開発・<br>ITコンサルティング</div>
+      <p class="service-text">情報通信システム・ソフトウェアの企画・開発・販売・保守・運用まで一貫したITサービスを提供。デジタルトランスフォーメーションをリードします。</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual">
+    <div class="about-circle-lg"></div>
+    <div class="about-circle-sm"></div>
+    <div class="about-logo-wrap">
+      <svg width="260" height="104" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(0,36)">
+          <polygon points="44,0 88,24 88,72 44,96 0,72 0,24" fill="none" stroke="#0096C7" stroke-width="1.8"/>
+          <polygon points="44,11 79,31 79,65 44,85 9,65 9,31" fill="none" stroke="#48CAE4" stroke-width="0.8" opacity="0.5"/>
+          <polygon points="44,24 66,36 66,60 44,72 22,60 22,36" fill="#9AD0EC"/>
+          <text x="44" y="57" font-family="'Exo 2',sans-serif" font-size="20" font-weight="700" fill="#0096C7" text-anchor="middle">RK</text>
+        </g>
+        <text x="112" y="72" font-family="'Exo 2',sans-serif" font-size="27" font-weight="200" fill="#023E58" letter-spacing="6">REVEL</text>
+        <text x="112" y="104" font-family="'Exo 2',sans-serif" font-size="27" font-weight="700" fill="#0096C7" letter-spacing="6">KNACK</text>
+        <line x1="112" y1="115" x2="330" y2="115" stroke="#ADE8F4" stroke-width="0.8"/>
+        <text x="112" y="132" font-family="'Exo 2',sans-serif" font-size="9" font-weight="400" fill="#7DAFC4" letter-spacing="5">INC.</text>
+      </svg>
+    </div>
+  </div>
+  <div class="about-content reveal">
+    <div class="section-label">About Us</div>
+    <h2 class="section-title">会社情報</h2>
+    <p class="about-body">株式会社Revelknackは、コールセンター運営・BPO・営業支援・人材サービス・IT開発など、多岐にわたる事業領域でお客様のビジネス課題を解決するプロフェッショナル集団です。</p>
+    <div class="company-info">
+      <div class="info-row">
+        <span class="info-label">会社名</span>
+        <span class="info-value">株式会社Revelknack</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">代表取締役</span>
+        <span class="info-value">川本 幸治</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">所在地</span>
+        <span class="info-value">〒101-0041<br>東京都千代田区神田須田町1丁目7番8号<br>VORT秋葉原Ⅳ 2F</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal">
+    <div class="section-label">Contact</div>
+    <h2 class="contact-title">お気軽に<strong>ご相談ください</strong></h2>
+    <p class="contact-sub">事業内容・採用・その他に関するお問い合わせは、下記フォームよりご連絡ください。</p>
+  </div>
+  <div class="contact-form-wrap reveal reveal-d2">
+    <div class="form-group">
+      <label class="form-label">ご案内希望のサービス <span class="required">必須</span></label>
+      <div class="select-wrap">
+        <select class="form-select" id="service-select">
+          <option value="" disabled selected>サービスを選択してください</option>
+          <option value="01">01｜コールセンター 企画・運営・コンサルティング</option>
+          <option value="02">02｜BPO・アウトソーシング事業</option>
+          <option value="03">03｜営業戦略・営業代行 コンサルティング</option>
+          <option value="04">04｜人材派遣・職業紹介・人材育成コンサルティング</option>
+          <option value="05">05｜情報通信システム・ソフトウェア開発・ITコンサルティング</option>
+          <option value="other">その他・複数のサービスについて</option>
+        </select>
+        <div class="select-arrow">
+          <svg viewBox="0 0 12 8" fill="none">
+            <path d="M1 1l5 5 5-5" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">会社名 <span class="required">必須</span></label>
+        <input type="text" class="form-input" id="company" placeholder="株式会社〇〇">
+      </div>
+      <div class="form-group">
+        <label class="form-label">お名前 <span class="required">必須</span></label>
+        <input type="text" class="form-input" id="name" placeholder="山田 太郎">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">電話番号 <span class="required">必須</span></label>
+        <input type="tel" class="form-input" id="tel" placeholder="03-0000-0000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">メールアドレス <span class="required">必須</span></label>
+        <input type="email" class="form-input" id="email" placeholder="example@company.co.jp">
+      </div>
+    </div>
+    <div class="form-submit-wrap">
+      <button class="btn-primary form-submit" onclick="handleSubmit()">送信する</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <svg width="180" height="72" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(0,36)">
+        <polygon points="44,0 88,24 88,72 44,96 0,72 0,24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+        <polygon points="44,24 66,36 66,60 44,72 22,60 22,36" fill="rgba(255,255,255,0.1)"/>
+        <text x="44" y="57" font-family="'Exo 2',sans-serif" font-size="20" font-weight="700" fill="rgba(255,255,255,0.6)" text-anchor="middle">RK</text>
+      </g>
+      <text x="112" y="72" font-family="'Exo 2',sans-serif" font-size="27" font-weight="200" fill="rgba(255,255,255,0.5)" letter-spacing="6">REVEL</text>
+      <text x="112" y="104" font-family="'Exo 2',sans-serif" font-size="27" font-weight="700" fill="rgba(255,255,255,0.7)" letter-spacing="6">KNACK</text>
+    </svg>
+  </div>
+  <div class="footer-info">東京都千代田区神田須田町1丁目7番8号 VORT秋葉原Ⅳ 2F<br>代表取締役社長：川本 幸治</div>
+  <div class="footer-copy">&copy; 2026 Revelknack Inc. All rights reserved.</div>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => io.observe(el));
+
+  function handleSubmit() {
+    const service = document.getElementById('service-select').value;
+    const company = document.getElementById('company').value.trim();
+    const name    = document.getElementById('name').value.trim();
+    const tel     = document.getElementById('tel').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    if (!service || !company || !name || !tel || !email) {
+      alert('すべての必須項目を入力してください。');
+      return;
+    }
+    document.querySelector('.contact-form-wrap').innerHTML = `
+      <div class="form-success" style="display:flex;">
+        <svg viewBox="0 0 24 24" fill="none" width="44" height="44">
+          <circle cx="12" cy="12" r="10" stroke="#0096C7" stroke-width="1.5"/>
+          <path d="M7 12l3.5 3.5L17 9" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p>お問い合わせを受け付けました。<br>担当者より折り返しご連絡いたします。</p>
+      </div>`;
+  }
+
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
+    navLinks.forEach(a => { a.style.color = a.getAttribute('href') === '#' + cur ? '#0096C7' : ''; });
+  });
+</script>
+</body>
+</html>
