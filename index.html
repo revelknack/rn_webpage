@@ -1,674 +1,266 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>株式会社Revelknack</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;400;600;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg:       #C8E8F8;
-    --bg-sec:   #B0D8F0;
-    --bg-dark:  #072B42;
-    --sky:      #0077A8;
-    --sky-lt:   #00A8CC;
-    --sky-pale: #5BC4DF;
-    --navy:     #011E30;
-    --mid:      #005F8A;
-    --text:     #011E30;
-    --sub:      #1A5470;
-    --muted:    #3A8AAA;
-    --border:   rgba(0,119,168,0.30);
-    --white:    #FFFFFF;
-  }
-
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Noto Sans JP', sans-serif;
-    font-weight: 300;
-    overflow-x: hidden;
-  }
-
-  /* ─── NAV ─── */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    display: flex; align-items: center;
-    padding: 18px 60px;
-    background: rgba(180,220,245,0.92);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(0,150,199,0.15);
-    gap: 48px;
-  }
-  .nav-logo { margin-right: auto; }
-  .nav-logo svg { height: 48px; width: auto; }
-  .nav-links { display: flex; gap: 40px; }
-  .nav-links a {
-    font-family: 'Exo 2', sans-serif;
-    font-size: 11px; font-weight: 400;
-    letter-spacing: 3px; text-transform: uppercase;
-    color: var(--sub); text-decoration: none;
-    transition: color .3s;
-  }
-  .nav-links a:hover { color: var(--sky); }
-
-  /* ─── HERO ─── */
-  #hero {
-    min-height: 100vh;
-    display: flex; flex-direction: column;
-    justify-content: center; align-items: flex-start;
-    padding: 140px 60px 80px;
-    position: relative; overflow: hidden;
-    background: linear-gradient(140deg, #C8E8F8 0%, #A8D8F0 55%, #7BBFE8 100%);
-  }
-  .hero-wave {
-    position: absolute; right: -80px; top: 50%;
-    transform: translateY(-50%);
-    width: 55vw; height: 55vw; max-width: 700px; max-height: 700px;
-    opacity: 0.18;
-  }
-  .hero-dots {
-    position: absolute; inset: 0; opacity: 0.35;
-    background-image: radial-gradient(circle, #0096C7 1px, transparent 1px);
-    background-size: 36px 36px;
-    mask-image: radial-gradient(ellipse 70% 80% at 80% 50%, black 0%, transparent 80%);
-  }
-  .hero-logo-topleft {
-    position: absolute; top: 96px; left: 60px;
-    opacity: 0; animation: fadeUp .8s .1s forwards;
-  }
-  .hero-logo-topleft svg { height: 52px; width: auto; }
-  .hero-tag {
-    font-family: 'Exo 2', sans-serif;
-    font-size: 11px; font-weight: 400;
-    letter-spacing: 5px; text-transform: uppercase;
-    color: var(--sky); margin-bottom: 28px; position: relative;
-    display: flex; align-items: center; gap: 12px;
-    opacity: 0; animation: fadeUp .8s .3s forwards;
-  }
-  .hero-tag::before {
-    content: ''; display: block;
-    width: 40px; height: 1.5px; background: var(--sky);
-  }
-  .hero-headline {
-    font-family: 'Exo 2', sans-serif;
-    font-size: clamp(38px, 6.5vw, 84px);
-    font-weight: 200; line-height: 1.1;
-    letter-spacing: -1px; color: var(--navy);
-    position: relative;
-    opacity: 0; animation: fadeUp .9s .5s forwards;
-  }
-  .hero-headline strong {
-    font-weight: 800;
-    background: linear-gradient(120deg, var(--sky) 0%, var(--sky-lt) 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .hero-sub {
-    max-width: 520px;
-    font-size: 15px; font-weight: 300;
-    line-height: 2.1; color: var(--sub);
-    margin-top: 32px; position: relative;
-    opacity: 0; animation: fadeUp .9s .7s forwards;
-  }
-  .hero-cta {
-    display: flex; gap: 16px; margin-top: 48px; position: relative;
-    opacity: 0; animation: fadeUp .9s .9s forwards;
-  }
-  .btn-primary {
-    font-family: 'Exo 2', sans-serif;
-    font-size: 12px; font-weight: 600;
-    letter-spacing: 3px; text-transform: uppercase;
-    color: var(--white); background: var(--sky);
-    border: none; padding: 16px 36px;
-    cursor: pointer; text-decoration: none;
-    transition: all .3s; display: inline-block;
-    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-    box-shadow: 0 8px 24px rgba(0,150,199,0.3);
-  }
-  .btn-primary:hover {
-    background: var(--mid);
-    box-shadow: 0 12px 32px rgba(0,150,199,0.4);
-    transform: translateY(-1px);
-  }
-  .btn-outline {
-    font-family: 'Exo 2', sans-serif;
-    font-size: 12px; font-weight: 400;
-    letter-spacing: 3px; text-transform: uppercase;
-    color: var(--sky); background: transparent;
-    border: 1.5px solid var(--sky); padding: 16px 36px;
-    cursor: pointer; text-decoration: none;
-    transition: all .3s; display: inline-block;
-    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-  }
-  .btn-outline:hover { background: rgba(0,150,199,0.08); }
-  .hero-scroll {
-    position: absolute; bottom: 48px; left: 60px;
-    display: flex; align-items: center; gap: 12px;
-    font-family: 'Exo 2', sans-serif;
-    font-size: 10px; letter-spacing: 4px;
-    color: var(--muted); text-transform: uppercase;
-    opacity: 0; animation: fadeUp .9s 1.2s forwards;
-  }
-  .scroll-line {
-    width: 60px; height: 1px;
-    background: linear-gradient(to right, var(--muted), transparent);
-    animation: scrollPulse 2s 1.5s infinite;
-  }
-
-  /* ─── SECTION SHARED ─── */
-  section { padding: 110px 60px; }
-  .section-label {
-    font-family: 'Exo 2', sans-serif;
-    font-size: 10px; font-weight: 400;
-    letter-spacing: 6px; text-transform: uppercase;
-    color: var(--sky);
-    display: flex; align-items: center; gap: 12px;
-    margin-bottom: 20px;
-  }
-  .section-label::before {
-    content: ''; display: block;
-    width: 28px; height: 1.5px; background: var(--sky);
-  }
-  .section-title {
-    font-family: 'Exo 2', sans-serif;
-    font-size: clamp(26px, 4vw, 46px);
-    font-weight: 200; line-height: 1.2;
-    color: var(--navy); margin-bottom: 14px;
-  }
-  .section-title strong { font-weight: 700; }
-
-  /* ─── SERVICES ─── */
-  #services { background: linear-gradient(160deg, #B0D8F0 0%, #C8E8F8 100%); }
-  .services-header { max-width: 600px; margin-bottom: 64px; }
-  .services-desc { font-size: 15px; line-height: 2; color: var(--sub); margin-top: 14px; }
-  .services-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-  }
-  .service-card {
-    position: relative; padding: 44px 36px;
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 2px;
-    overflow: hidden; transition: all .35s; cursor: default;
-    box-shadow: 0 2px 12px rgba(0,150,199,0.06);
-  }
-  .service-card::after {
-    content: '';
-    position: absolute; bottom: 0; left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(to right, var(--sky), var(--sky-lt));
-    transform: scaleX(0); transform-origin: left;
-    transition: transform .35s;
-  }
-  .service-card:hover { box-shadow: 0 8px 32px rgba(0,150,199,0.14); transform: translateY(-3px); }
-  .service-card:hover::after { transform: scaleX(1); }
-  .service-num {
-    font-family: 'Exo 2', sans-serif;
-    font-size: 11px; font-weight: 600;
-    letter-spacing: 3px; color: var(--sky-lt);
-    margin-bottom: 20px; display: block;
-  }
-  .service-icon { width: 44px; height: 44px; margin-bottom: 20px; }
-  .service-name {
-    font-family: 'Exo 2', sans-serif;
-    font-size: 17px; font-weight: 600;
-    color: var(--navy); margin-bottom: 10px; line-height: 1.35;
-  }
-  .service-text { font-size: 13px; font-weight: 300; line-height: 1.9; color: var(--sub); }
-
-  /* ─── ABOUT ─── */
-  #about {
-    background: var(--white);
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 80px; align-items: center; padding: 110px 60px;
-  }
-  .about-visual {
-    position: relative; display: flex;
-    justify-content: center; align-items: center; min-height: 400px;
-  }
-  .about-circle-lg {
-    position: absolute; width: 340px; height: 340px; border-radius: 50%;
-    border: 1px solid rgba(0,150,199,0.15);
-    animation: spinSlow 25s linear infinite;
-  }
-  .about-circle-sm {
-    position: absolute; width: 240px; height: 240px; border-radius: 50%;
-    border: 1px dashed rgba(0,150,199,0.25);
-    animation: spinSlow 18s linear infinite reverse;
-  }
-  .about-logo-wrap {
-    position: relative; z-index: 2;
-    background: var(--bg); border-radius: 16px;
-    padding: 32px 40px;
-    box-shadow: 0 12px 40px rgba(0,150,199,0.12);
-    border: 1px solid var(--border);
-  }
-  .about-logo-wrap svg { width: 260px; height: auto; }
-  .about-body {
-    font-size: 15px; font-weight: 300;
-    line-height: 2.1; color: var(--sub);
-    margin-top: 20px; margin-bottom: 40px;
-  }
-  .company-info { border-top: 1px solid rgba(0,150,199,0.15); }
-  .info-row {
-    display: grid; grid-template-columns: 130px 1fr;
-    gap: 16px; align-items: start;
-    padding: 18px 0;
-    border-bottom: 1px solid rgba(0,150,199,0.1);
-  }
-  .info-label {
-    font-family: 'Exo 2', sans-serif;
-    font-size: 10px; font-weight: 400;
-    letter-spacing: 2px; text-transform: uppercase;
-    color: var(--sky); padding-top: 2px;
-  }
-  .info-value { font-size: 14px; font-weight: 300; line-height: 1.8; color: var(--text); }
-
-  /* ─── CONTACT ─── */
-  #contact {
-    background: linear-gradient(160deg, #B0D8F0 0%, #C8E8F8 100%);
-    text-align: center; padding: 120px 60px;
-  }
-  #contact .section-label { justify-content: center; }
-  #contact .section-label::before { display: none; }
-  .contact-title {
-    font-family: 'Exo 2', sans-serif;
-    font-size: clamp(28px, 4.5vw, 54px);
-    font-weight: 200; color: var(--navy);
-    margin-bottom: 20px; line-height: 1.2;
-  }
-  .contact-title strong { font-weight: 700; }
-  .contact-sub {
-    font-size: 15px; font-weight: 300; line-height: 2; color: var(--sub);
-    margin-bottom: 48px; max-width: 480px;
-    margin-left: auto; margin-right: auto;
-  }
-  .contact-form-wrap {
-    max-width: 760px; margin: 0 auto;
-    display: flex; flex-direction: column; gap: 24px; text-align: left;
-  }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .form-group { display: flex; flex-direction: column; gap: 8px; }
-  .form-label {
-    font-family: 'Exo 2', sans-serif;
-    font-size: 10px; font-weight: 400;
-    letter-spacing: 2px; text-transform: uppercase;
-    color: var(--sub); display: flex; align-items: center; gap: 8px;
-  }
-  .required {
-    font-size: 9px; letter-spacing: 1px;
-    color: var(--sky); background: rgba(0,150,199,0.08);
-    padding: 2px 6px; border: 1px solid rgba(0,150,199,0.25);
-  }
-  .form-input {
-    background: var(--white);
-    border: 1px solid rgba(0,150,199,0.25);
-    color: var(--text);
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 14px; font-weight: 300;
-    padding: 13px 16px; outline: none; width: 100%;
-    transition: border-color .3s, box-shadow .3s; border-radius: 2px;
-  }
-  .form-input::placeholder { color: var(--muted); }
-  .form-input:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(0,150,199,0.1); }
-  .select-wrap { position: relative; }
-  .form-select {
-    appearance: none; -webkit-appearance: none;
-    background: var(--white); border: 1px solid rgba(0,150,199,0.25);
-    color: var(--text);
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 14px; font-weight: 300;
-    padding: 13px 48px 13px 16px; outline: none; width: 100%; cursor: pointer;
-    transition: border-color .3s, box-shadow .3s; border-radius: 2px;
-  }
-  .form-select:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(0,150,199,0.1); }
-  .form-select option { background: var(--white); color: var(--text); }
-  .select-arrow {
-    position: absolute; right: 14px; top: 50%;
-    transform: translateY(-50%); pointer-events: none; width: 14px;
-  }
-  .form-submit-wrap { display: flex; justify-content: center; margin-top: 8px; }
-  .form-submit { min-width: 200px; padding: 18px 52px; font-size: 13px; }
-  .form-success {
-    display: flex; flex-direction: column; align-items: center; gap: 16px;
-    padding: 48px; background: rgba(0,150,199,0.05);
-    border: 1px solid rgba(0,150,199,0.2); border-radius: 2px;
-    text-align: center; animation: fadeUp .6s forwards;
-  }
-  .form-success p { font-size: 15px; font-weight: 300; line-height: 2; color: var(--text); }
-
-  /* ─── DIVIDER ─── */
-  .divider {
-    width: 100%; height: 1px;
-    background: linear-gradient(to right, transparent, rgba(0,150,199,0.2), transparent);
-  }
-
-  /* ─── FOOTER ─── */
-  footer {
-    background: var(--bg-dark);
-    padding: 48px 60px;
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 24px;
-    border-top: 3px solid var(--sky);
-  }
-  .footer-logo svg { height: 40px; }
-  .footer-info { font-size: 12px; font-weight: 300; color: rgba(255,255,255,0.55); line-height: 1.9; }
-  .footer-copy { font-family: 'Exo 2', sans-serif; font-size: 10px; font-weight: 400; letter-spacing: 2px; color: rgba(255,255,255,0.4); }
-
-  /* ─── ANIMATIONS ─── */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes scrollPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
-  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-  .reveal-d1 { transition-delay: .1s; }
-  .reveal-d2 { transition-delay: .2s; }
-  .reveal-d3 { transition-delay: .3s; }
-  .reveal-d4 { transition-delay: .4s; }
-
-  @media (max-width: 900px) {
-    nav { padding: 16px 24px; }
-    .nav-links { display: none; }
-    section, #about { padding: 72px 24px; }
-    #hero { padding: 100px 24px 60px; }
-    #about { grid-template-columns: 1fr; gap: 40px; }
-    .about-visual { min-height: 200px; }
-    footer { padding: 36px 24px; flex-direction: column; align-items: flex-start; }
-    .hero-scroll { left: 24px; }
-    .hero-logo-topleft { left: 24px; }
-  }
-  @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
-</style>
-</head>
-<body>
-
-<!-- NAV -->
-<nav>
-  <div class="nav-logo">
-    <svg width="320" height="120" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
-      <g transform="translate(0,36)">
-        <polygon points="44,0 88,24 88,72 44,96 0,72 0,24" fill="none" stroke="#0096C7" stroke-width="1.8"/>
-        <polygon points="44,11 79,31 79,65 44,85 9,65 9,31" fill="none" stroke="#48CAE4" stroke-width="0.8" opacity="0.5"/>
-        <polygon points="44,24 66,36 66,60 44,72 22,60 22,36" fill="#9AD0EC"/>
-        <text x="44" y="57" font-family="'Exo 2',sans-serif" font-size="20" font-weight="700" fill="#0096C7" text-anchor="middle">RK</text>
-      </g>
-      <text x="112" y="72" font-family="'Exo 2',sans-serif" font-size="27" font-weight="200" fill="#023E58" letter-spacing="6">REVEL</text>
-      <text x="112" y="104" font-family="'Exo 2',sans-serif" font-size="27" font-weight="700" fill="#0096C7" letter-spacing="6">KNACK</text>
-      <line x1="112" y1="115" x2="330" y2="115" stroke="#ADE8F4" stroke-width="0.8"/>
-      <text x="112" y="132" font-family="'Exo 2',sans-serif" font-size="9" font-weight="400" fill="#7DAFC4" letter-spacing="5">INC.</text>
-    </svg>
-  </div>
-  <div class="nav-links">
-    <a href="#services">SERVICES</a>
-    <a href="#about">ABOUT</a>
-    <a href="#contact">CONTACT</a>
-  </div>
-</nav>
-
-<!-- HERO -->
-<section id="hero">
-  <div class="hero-dots"></div>
-  <svg class="hero-wave" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="250" cy="250" r="240" stroke="#0096C7" stroke-width="1"/>
-    <circle cx="250" cy="250" r="190" stroke="#48CAE4" stroke-width="0.7" stroke-dasharray="6 6"/>
-    <circle cx="250" cy="250" r="140" stroke="#ADE8F4" stroke-width="1.2"/>
-    <circle cx="250" cy="250" r="90" fill="rgba(0,150,199,0.05)" stroke="#0096C7" stroke-width="0.5"/>
-  </svg>
-
-  <div class="hero-logo-topleft">
-    <svg width="280" height="108" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
-      <g transform="translate(0,36)">
-        <polygon points="44,0 88,24 88,72 44,96 0,72 0,24" fill="none" stroke="#0096C7" stroke-width="1.8"/>
-        <polygon points="44,11 79,31 79,65 44,85 9,65 9,31" fill="none" stroke="#48CAE4" stroke-width="0.8" opacity="0.5"/>
-        <polygon points="44,24 66,36 66,60 44,72 22,60 22,36" fill="#9AD0EC"/>
-        <text x="44" y="57" font-family="'Exo 2',sans-serif" font-size="20" font-weight="700" fill="#0096C7" text-anchor="middle">RK</text>
-      </g>
-      <text x="112" y="72" font-family="'Exo 2',sans-serif" font-size="27" font-weight="200" fill="#023E58" letter-spacing="6">REVEL</text>
-      <text x="112" y="104" font-family="'Exo 2',sans-serif" font-size="27" font-weight="700" fill="#0096C7" letter-spacing="6">KNACK</text>
-      <line x1="112" y1="115" x2="330" y2="115" stroke="#ADE8F4" stroke-width="0.8"/>
-      <text x="112" y="132" font-family="'Exo 2',sans-serif" font-size="9" font-weight="400" fill="#7DAFC4" letter-spacing="5">INC.</text>
-    </svg>
-  </div>
-
-  <span class="hero-tag">株式会社Revelknack</span>
-  <h1 class="hero-headline">
-    ビジネスの可能性を、<br>
-    <strong>ともに広げる。</strong>
-  </h1>
-  <p class="hero-sub">
-    コールセンター運営からBPO、営業支援、IT開発まで。<br>
-    お客様のビジネス課題に、最適なソリューションを提供します。
-  </p>
-  <div class="hero-cta">
-    <a href="#services" class="btn-primary">サービスを見る</a>
-    <a href="#contact" class="btn-outline">お問い合わせ</a>
-  </div>
-  <div class="hero-scroll">
-    <div class="scroll-line"></div>
-    Scroll
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- SERVICES -->
-<section id="services">
-  <div class="services-header reveal">
-    <div class="section-label">Services</div>
-    <h2 class="section-title">事業内容</h2>
-    <p class="services-desc">幅広い専門領域で、企業の成長と業務最適化を支援します。</p>
-  </div>
-  <div class="services-grid">
-    <div class="service-card reveal reveal-d1">
-      <span class="service-num">01</span>
-      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
-        <circle cx="18" cy="18" r="10" stroke="#0096C7" stroke-width="1.5"/>
-        <path d="M28 28 L40 40" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
-        <circle cx="18" cy="18" r="5" fill="#ADE8F4"/>
-      </svg>
-      <div class="service-name">コールセンター<br>企画・運営・コンサルティング</div>
-      <p class="service-text">コールセンターの企画・設計から運営まで、トータルでサポート。お客様のニーズに合わせた最適なコンタクトセンターを構築します。</p>
-    </div>
-    <div class="service-card reveal reveal-d2">
-      <span class="service-num">02</span>
-      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
-        <rect x="6" y="10" width="36" height="28" rx="3" stroke="#0096C7" stroke-width="1.5"/>
-        <path d="M14 20h20M14 28h14" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-      <div class="service-name">BPO・アウトソーシング<br>事業</div>
-      <p class="service-text">業務請負・アウトソーシング・BPOにより、コア事業への集中と業務効率化を実現します。</p>
-    </div>
-    <div class="service-card reveal reveal-d3">
-      <span class="service-num">03</span>
-      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
-        <path d="M8 36 L20 22 L28 30 L40 14" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="40" cy="14" r="3" fill="#48CAE4"/>
-      </svg>
-      <div class="service-name">営業戦略・営業代行<br>コンサルティング</div>
-      <p class="service-text">営業戦略の企画・立案から実行支援・営業代行まで。データドリブンなアプローチで売上拡大を強力にサポートします。</p>
-    </div>
-    <div class="service-card reveal reveal-d4">
-      <span class="service-num">04</span>
-      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
-        <circle cx="24" cy="18" r="7" stroke="#0096C7" stroke-width="1.5"/>
-        <path d="M10 40c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-      <div class="service-name">人材派遣・職業紹介・<br>人材育成コンサルティング</div>
-      <p class="service-text">人材派遣・有料職業紹介に加え、教育・研修・育成プログラムで組織の人的資本強化を支援します。</p>
-    </div>
-    <div class="service-card reveal reveal-d1" style="grid-column: span 2;">
-      <span class="service-num">05</span>
-      <svg class="service-icon" viewBox="0 0 48 48" fill="none">
-        <rect x="6" y="8" width="36" height="26" rx="3" stroke="#0096C7" stroke-width="1.5"/>
-        <path d="M16 40h16M24 34v6" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M14 20l6 6 8-10" stroke="#48CAE4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="service-name">情報通信システム・ソフトウェア開発・<br>ITコンサルティング</div>
-      <p class="service-text">情報通信システム・ソフトウェアの企画・開発・販売・保守・運用まで一貫したITサービスを提供。デジタルトランスフォーメーションをリードします。</p>
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- ABOUT -->
-<section id="about">
-  <div class="about-visual">
-    <div class="about-circle-lg"></div>
-    <div class="about-circle-sm"></div>
-    <div class="about-logo-wrap">
-      <svg width="260" height="104" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
-        <g transform="translate(0,36)">
-          <polygon points="44,0 88,24 88,72 44,96 0,72 0,24" fill="none" stroke="#0096C7" stroke-width="1.8"/>
-          <polygon points="44,11 79,31 79,65 44,85 9,65 9,31" fill="none" stroke="#48CAE4" stroke-width="0.8" opacity="0.5"/>
-          <polygon points="44,24 66,36 66,60 44,72 22,60 22,36" fill="#9AD0EC"/>
-          <text x="44" y="57" font-family="'Exo 2',sans-serif" font-size="20" font-weight="700" fill="#0096C7" text-anchor="middle">RK</text>
-        </g>
-        <text x="112" y="72" font-family="'Exo 2',sans-serif" font-size="27" font-weight="200" fill="#023E58" letter-spacing="6">REVEL</text>
-        <text x="112" y="104" font-family="'Exo 2',sans-serif" font-size="27" font-weight="700" fill="#0096C7" letter-spacing="6">KNACK</text>
-        <line x1="112" y1="115" x2="330" y2="115" stroke="#ADE8F4" stroke-width="0.8"/>
-        <text x="112" y="132" font-family="'Exo 2',sans-serif" font-size="9" font-weight="400" fill="#7DAFC4" letter-spacing="5">INC.</text>
-      </svg>
-    </div>
-  </div>
-  <div class="about-content reveal">
-    <div class="section-label">About Us</div>
-    <h2 class="section-title">会社情報</h2>
-    <p class="about-body">株式会社Revelknackは、コールセンター運営・BPO・営業支援・人材サービス・IT開発など、多岐にわたる事業領域でお客様のビジネス課題を解決するプロフェッショナル集団です。</p>
-    <div class="company-info">
-      <div class="info-row">
-        <span class="info-label">会社名</span>
-        <span class="info-value">株式会社Revelknack</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">代表取締役</span>
-        <span class="info-value">川本 幸治</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">所在地</span>
-        <span class="info-value">〒101-0041<br>東京都千代田区神田須田町1丁目7番8号<br>VORT秋葉原Ⅳ 2F</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- CONTACT -->
-<section id="contact">
-  <div class="reveal">
-    <div class="section-label">Contact</div>
-    <h2 class="contact-title">お気軽に<strong>ご相談ください</strong></h2>
-    <p class="contact-sub">事業内容・採用・その他に関するお問い合わせは、下記フォームよりご連絡ください。</p>
-  </div>
-  <div class="contact-form-wrap reveal reveal-d2">
-    <div class="form-group">
-      <label class="form-label">ご案内希望のサービス <span class="required">必須</span></label>
-      <div class="select-wrap">
-        <select class="form-select" id="service-select">
-          <option value="" disabled selected>サービスを選択してください</option>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="description" content="Revelknackはコールセンター、BPO、営業、人材、ITの領域で事業を支援します。" />
+    <title>株式会社Revelknack</title>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script src="assets/js/app.js" defer></script>
+    <script src="assets/js/scroll-reveal.js" defer></script>
+    <script src="assets/js/contact.js" defer></script>
+  </head>
+  <body class="b b2 b3" id="top">
+    <a class="skip-link" href="#main">本文へスキップ</a>
+    <header class="site-header">
+      <a class="logo" href="#top" aria-label="Revelknack トップ"><img src="assets/images/revelknack-logo.svg" alt="株式会社Revelknack" width="320" height="120" /></a>
+      <nav id="main-nav" aria-label="メインナビゲーション">
+        <a href="#about">私たちについて</a>
+        <a href="#services">サービス</a>
+        <a href="#cases">支援事例</a>
+        <a href="#flow">ご相談の流れ</a>
+        <a class="nav-contact" href="#contact">お問い合わせ <span>↗</span></a>
+      </nav>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="メニューを開く">☰</button>
+    </header>
+    <main id="main">
+      <section class="hero-b">
+        <div class="hero-b-title">
+          <p class="eyebrow">GOOD PARTNERS. BETTER POSSIBILITIES.</p>
+          <h1>いい未来は、<br /><span>いい対話</span>から。</h1>
+          <div class="hero-b-desc">
+            <p>人の力と、事業の可能性をつなぐ。<br />あなたと一緒に考え、動く。<br />Revelknackは、そんなパートナーです。</p>
+            <a class="circle-cta" href="#contact">まずは話してみる<span>↗</span></a>
+          </div>
+        </div>
+        <div class="photo-collage">
+          <div class="collage-main"><img class="" src="assets/images/hero.png" alt="笑顔で話し合うチームのイメージ" loading="lazy" width="1200" height="800" /></div>
+          <div class="collage-small"><img class="" src="assets/images/people.png" alt="対話するビジネスパーソンのイメージ" loading="lazy" width="1200" height="800" /></div>
+          <span class="collage-label">LET’S FIND<br />YOUR NEXT.</span><span class="collage-note">一人ひとりと、ひとつ先へ。</span>
+        </div>
+      </section>
+      <section class="about section" id="about">
+        <p class="eyebrow">HELLO, WE ARE REVELKNACK.</p>
+        <h2>「どうしよう」を、<br />「こうしよう」へ。</h2>
+        <div class="about-copy">
+          <p>もっとお客様に向き合いたい。<br />チームの力を引き出したい。新しい一歩を踏み出したい。</p>
+          <p>そんな想いを、私たちに聞かせてください。<br />人と人との信頼を土台に、戦略づくりから日々の実行まで。<br />Revelknackは、あなたの会社の課題に一緒に向き合います。</p>
+          <a class="text-link" href="#company">Revelknackについて <span>↗</span></a>
+        </div>
+        <span class="about-decoration" aria-hidden="true">&</span>
+      </section>
+      <section class="services section" id="services">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">WHAT WE CAN DO</p>
+            <h2>あなたの「これから」に、<br />5つのサポート。</h2>
+          </div>
+          <p>人、業務、営業、テクノロジー。<br />いろいろな角度から、できることを考えます。</p>
+        </div>
+        <div class="service-list">
+          <article class="service-row">
+            <span class="service-number">01</span><img class="" src="assets/images/call.png" alt="コールセンターのイメージ" loading="lazy" width="1200" height="800" />
+            <div>
+              <span class="service-sub">企画・運営・コンサルティング</span>
+              <h3>コールセンター</h3>
+              <p>コールセンターの企画・設計から運営まで一貫してサポート。お客様のニーズに合わせたコンタクトセンターを構築し、日々の顧客対応を支えます。</p>
+            </div>
+          </article>
+          <article class="service-row">
+            <span class="service-number">02</span><img class="" src="assets/images/bpo.jpg" alt="BPO・アウトソーシングのイメージ" loading="lazy" width="1200" height="800" />
+            <div>
+              <span class="service-sub">業務請負・運用支援</span>
+              <h3>BPO・アウトソーシング</h3>
+              <p>業務請負やアウトソーシング、BPOを通じて、企業が抱える業務を支援。業務効率化を進め、コア事業に集中できる環境づくりをお手伝いします。</p>
+            </div>
+          </article>
+          <article class="service-row">
+            <span class="service-number">03</span><img class="" src="assets/images/sales.png" alt="営業戦略・営業代行のイメージ" loading="lazy" width="1200" height="800" />
+            <div>
+              <span class="service-sub">戦略立案・実行支援</span>
+              <h3>営業戦略・営業代行</h3>
+              <p>営業戦略の企画・立案から実行支援、営業代行まで対応。データに基づくアプローチで営業活動を支え、売上拡大をサポートします。</p>
+            </div>
+          </article>
+          <article class="service-row">
+            <span class="service-number">04</span><img class="" src="assets/images/hr.png" alt="人材・組織づくりのイメージ" loading="lazy" width="1200" height="800" />
+            <div>
+              <span class="service-sub">人材派遣・職業紹介・育成</span>
+              <h3>人材・組織づくり</h3>
+              <p>人材派遣・有料職業紹介に加え、教育・研修・育成プログラムを提供。人材の確保と成長を通じて、組織の人的資本強化を支援します。</p>
+            </div>
+          </article>
+          <article class="service-row">
+            <span class="service-number">05</span><img class="" src="assets/images/it.jpg" alt="IT・システム開発のイメージ" loading="lazy" width="1200" height="800" />
+            <div>
+              <span class="service-sub">開発・運用・ITコンサルティング</span>
+              <h3>IT・システム開発</h3>
+              <p>情報通信システムやソフトウェアの企画・開発から販売、保守・運用まで対応。ITの活用を通じて、事業のデジタル化を支援します。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="flow section" id="flow">
+        <div class="journey-intro">
+          <p class="eyebrow">STEP BY STEP, TOGETHER.</p>
+          <h2>最初の一歩は、<br />お話を聞くことから。</h2>
+          <p class="journey-lead">答えを急ぐより、まず対話を。<br />あなたの想いを、ひとつずつ<br />具体的な行動につなげていきます。</p>
+          <figure class="journey-photo">
+            <img src="assets/images/flow.png" alt="相談しながら課題を共有するイメージ" loading="lazy" width="1200" height="800" />
+            <figcaption>あなたと、同じ方向を見ながら。</figcaption>
+          </figure>
+        </div>
+        <ol class="flow-list">
+          <li>
+            <span class="step-no">01</span>
+            <div class="journey-step">
+              <span class="journey-label">ご相談</span>
+              <h3>まずは、話してみる。</h3>
+              <p>お困りごとや、目指したい姿をお聞かせください。まだ整理できていなくても、対話から始められます。</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">02</span>
+            <div class="journey-step">
+              <span class="journey-label">ご提案・お見積り</span>
+              <h3>一緒に、道筋を描く。</h3>
+              <p>お聞きした課題を整理し、必要な支援と進め方、費用をご提案します。</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">03</span>
+            <div class="journey-step">
+              <span class="journey-label">ご検討・ご依頼</span>
+              <h3>納得して、一歩を踏み出す。</h3>
+              <p>支援内容をご確認いただき、目指す姿と役割をすり合わせます。</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-no">04</span>
+            <div class="journey-step">
+              <span class="journey-label">支援開始・定例報告</span>
+              <h3>動きながら、より良くする。</h3>
+              <p>実行と定例報告を通じて状況を共有。対話と振り返りを重ね、改善につなげます。</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <section class="cases section" id="cases">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">OUR STORIES</p>
+            <h2>一緒につくる、変化のかたち。</h2>
+          </div>
+          <p>これから、支援のストーリーをお届けします。</p>
+        </div>
+        <div class="case-grid">
+          <article class="case-card">
+            <img class="" src="assets/images/case-call.png" alt="コールセンターのスタッフが打ち合わせをするイメージ" loading="lazy" width="1200" height="800" />
+            <div>
+              <span class="tag">顧客対応</span>
+              <h3>コールセンターの設計・運営</h3>
+            </div>
+          </article>
+          <article class="case-card">
+            <img class="" src="assets/images/case-sales.png" alt="営業支援について話し合うイメージ" loading="lazy" width="1200" height="800" />
+            <div>
+              <span class="tag">営業支援</span>
+              <h3>営業戦略から実行までの支援</h3>
+            </div>
+          </article>
+          <article class="case-card">
+            <img class="" src="assets/images/case-hr.png" alt="スタッフ研修のイメージ" loading="lazy" width="1200" height="800" />
+            <div>
+              <span class="tag">人材・組織</span>
+              <h3>人材の確保と育成支援</h3>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="faq section">
+        <div class="faq-intro">
+          <span class="question-mark" aria-hidden="true">?</span>
+          <p class="eyebrow">A LITTLE Q &amp; A</p>
+          <h2>気になること、<br />ありませんか。</h2>
+          <p>ご相談の前の、小さな疑問に。</p>
+        </div>
+        <div class="faq-items">
+          <details>
+            <summary>相談したい内容が、まだ整理できていません。</summary>
+            <p>具体的な施策が決まっていなくても、現在の状況やお困りごとからお聞かせください。</p>
+          </details>
+          <details>
+            <summary>複数の領域をまとめて相談できますか？</summary>
+            <p>コールセンター、BPO、営業、人材、ITの各領域から、課題に応じた支援を検討します。</p>
+          </details>
+        </div>
+      </section>
+      <section class="company section" id="company">
+        <div class="company-portrait">
+          <img src="assets/images/company.png" alt="明るいオフィス空間のイメージ" loading="lazy" width="1200" height="800" /><span aria-hidden="true">Hello,<br />Revelknack.</span>
+        </div>
+        <div class="company-sheet">
+          <div>
+            <p class="eyebrow">COMPANY</p>
+            <h2>ともに考え、ともに動く。<br />私たち、Revelknackです。</h2>
+          </div>
+          <dl>
+            <div>
+              <dt>会社名</dt>
+              <dd>株式会社Revelknack</dd>
+            </div>
+            <div>
+              <dt>代表取締役</dt>
+              <dd>川本 幸治</dd>
+            </div>
+            <div>
+              <dt>所在地</dt>
+              <dd>〒101-0041 東京都千代田区神田須田町1丁目7番8号<br />VORT秋葉原Ⅳ 2F</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section class="contact section" id="contact">
+        <p class="eyebrow">YOUR NEXT STARTS WITH A CONVERSATION.</p>
+        <h2>これからの話を、<br />しませんか。</h2>
+        <p>業務のこと、人のこと、これからのこと。<br />あなたのお話を聞くところから、始めます。</p>
+        <button class="conversation-button" data-contact><span>ご相談・資料請求</span><span class="conversation-arrow" aria-hidden="true">↗</span></button><span class="contact-handwriting" aria-hidden="true">Let’s talk, together.</span>
+      </section>
+    </main>
+    <footer>
+      <a class="footer-logo" href="#top"><img src="assets/images/revelknack-logo.svg" alt="株式会社Revelknack" width="320" height="120" /></a>
+      <p>〒101-0041<br />東京都千代田区神田須田町1丁目7番8号<br />VORT秋葉原Ⅳ 2F</p>
+      <p class="copyright">© Revelknack Co., Ltd.</p>
+    </footer>
+    <dialog id="contact-dialog" aria-labelledby="contact-dialog-title">
+      <button class="close" type="button" aria-label="閉じる">×</button>
+      <p class="eyebrow">CONTACT</p>
+      <h2 id="contact-dialog-title">お問い合わせ</h2>
+      <p>事業内容・採用・その他に関するお問い合わせは、下記フォームよりご連絡ください。</p>
+      <form method="dialog" class="b3-contact-form">
+        <label for="contact-service">ご案内希望のサービス <span class="required-label">必須</span></label
+        ><select id="contact-service" name="service" required>
+          <option value="" selected disabled>サービスを選択してください</option>
           <option value="01">01｜コールセンター 企画・運営・コンサルティング</option>
           <option value="02">02｜BPO・アウトソーシング事業</option>
           <option value="03">03｜営業戦略・営業代行 コンサルティング</option>
           <option value="04">04｜人材派遣・職業紹介・人材育成コンサルティング</option>
           <option value="05">05｜情報通信システム・ソフトウェア開発・ITコンサルティング</option>
-          <option value="other">その他・複数のサービスについて</option>
-        </select>
-        <div class="select-arrow">
-          <svg viewBox="0 0 12 8" fill="none">
-            <path d="M1 1l5 5 5-5" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">会社名 <span class="required">必須</span></label>
-        <input type="text" class="form-input" id="company" placeholder="株式会社〇〇">
-      </div>
-      <div class="form-group">
-        <label class="form-label">お名前 <span class="required">必須</span></label>
-        <input type="text" class="form-input" id="name" placeholder="山田 太郎">
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">電話番号 <span class="required">必須</span></label>
-        <input type="tel" class="form-input" id="tel" placeholder="03-0000-0000">
-      </div>
-      <div class="form-group">
-        <label class="form-label">メールアドレス <span class="required">必須</span></label>
-        <input type="email" class="form-input" id="email" placeholder="example@company.co.jp">
-      </div>
-    </div>
-    <div class="form-submit-wrap">
-      <button class="btn-primary form-submit" onclick="handleSubmit()">送信する</button>
-    </div>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-logo">
-    <svg width="180" height="72" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
-      <g transform="translate(0,36)">
-        <polygon points="44,0 88,24 88,72 44,96 0,72 0,24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
-        <polygon points="44,24 66,36 66,60 44,72 22,60 22,36" fill="rgba(255,255,255,0.1)"/>
-        <text x="44" y="57" font-family="'Exo 2',sans-serif" font-size="20" font-weight="700" fill="rgba(255,255,255,0.6)" text-anchor="middle">RK</text>
-      </g>
-      <text x="112" y="72" font-family="'Exo 2',sans-serif" font-size="27" font-weight="200" fill="rgba(255,255,255,0.5)" letter-spacing="6">REVEL</text>
-      <text x="112" y="104" font-family="'Exo 2',sans-serif" font-size="27" font-weight="700" fill="rgba(255,255,255,0.7)" letter-spacing="6">KNACK</text>
-    </svg>
-  </div>
-  <div class="footer-info">東京都千代田区神田須田町1丁目7番8号 VORT秋葉原Ⅳ 2F<br>代表取締役社長：川本 幸治</div>
-  <div class="footer-copy">&copy; 2026 Revelknack Inc. All rights reserved.</div>
-</footer>
-
-<script>
-  const reveals = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
-  }, { threshold: 0.1 });
-  reveals.forEach(el => io.observe(el));
-
-  function handleSubmit() {
-    const service = document.getElementById('service-select').value;
-    const company = document.getElementById('company').value.trim();
-    const name    = document.getElementById('name').value.trim();
-    const tel     = document.getElementById('tel').value.trim();
-    const email   = document.getElementById('email').value.trim();
-    if (!service || !company || !name || !tel || !email) {
-      alert('すべての必須項目を入力してください。');
-      return;
-    }
-    document.querySelector('.contact-form-wrap').innerHTML = `
-      <div class="form-success" style="display:flex;">
-        <svg viewBox="0 0 24 24" fill="none" width="44" height="44">
-          <circle cx="12" cy="12" r="10" stroke="#0096C7" stroke-width="1.5"/>
-          <path d="M7 12l3.5 3.5L17 9" stroke="#0096C7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <p>お問い合わせを受け付けました。<br>担当者より折り返しご連絡いたします。</p>
-      </div>`;
-  }
-
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-links a');
-  window.addEventListener('scroll', () => {
-    let cur = '';
-    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
-    navLinks.forEach(a => { a.style.color = a.getAttribute('href') === '#' + cur ? '#0096C7' : ''; });
-  });
-</script>
-</body>
+          <option value="other">その他・複数のサービスについて</option></select
+        ><label for="contact-company">会社名 <span class="required-label">必須</span></label
+        ><input type="text" id="contact-company" name="company" placeholder="株式会社〇〇" autocomplete="organization" required maxlength="120" /><label for="contact-name">お名前 <span class="required-label">必須</span></label
+        ><input type="text" id="contact-name" name="name" placeholder="山田 太郎" autocomplete="name" required maxlength="80" /><label for="contact-tel">電話番号 <span class="required-label">必須</span></label
+        ><input type="tel" id="contact-tel" name="tel" placeholder="03-0000-0000" autocomplete="tel" required maxlength="40" /><label for="contact-email">メールアドレス <span class="required-label">必須</span></label
+        ><input type="email" id="contact-email" name="email" placeholder="example@company.co.jp" autocomplete="email" required maxlength="254" />
+        <label for="contact-message">お問い合わせ内容</label>
+        <p id="contact-message-help" class="contact-message-help">任意・2,000文字以内</p>
+        <textarea id="contact-message" name="message" rows="4" aria-describedby="contact-message-help"></textarea>
+        <!-- Public Cloudflare Turnstile site key. -->
+        <div class="contact-verification" data-turnstile-site-key="0x4AAAAAAGr1c-QPTTH3sjWO"></div>
+        <p class="form-note" role="status" aria-live="polite" aria-atomic="true">送信前の確認を読み込んでいます。</p>
+        <button type="submit" class="button" disabled>送信する</button>
+      </form>
+    </dialog>
+  </body>
 </html>

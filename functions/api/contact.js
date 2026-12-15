@@ -1,0 +1,228 @@
+const SERVICE_LABELS = new Map([
+  ["01", "コールセンター 企画・運営・コンサルティング"],
+  ["02", "BPO・アウトソーシング事業"],
+  ["03", "営業戦略・営業代行 コンサルティング"],
+  ["04", "人材派遣・職業紹介・人材育成コンサルティング"],
+  ["05", "情報通信システム・ソフトウェア開発・ITコンサルティング"],
+  ["other", "その他・複数のサービスについて"],
+]);
+const MAX_BODY_BYTES = 12 * 1024;
+const UPSTREAM_TIMEOUT_MS = 7000;
+const MAX_INQUIRY_LENGTH = 2000;
+const TURNSTILE_ACTION = "contact";
+const GUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const EMAIL = /^[a-z0-9!#$%&'*+/=?^_\x60{}|~.-]+@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u;
+
+function reply(status, code) {
+  return Response.json(
+    { ok: status === 202, code },
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        ...(status === 405 ? { Allow: "POST" } : {}),
+      },
+    },
+  );
+}
+
+function isEmail(value) {
+  if (typeof value !== "string" || value.length > 254 || CONTROL_CHARACTERS.test(value) || !EMAIL.test(value)) return false;
+  const local = value.slice(0, value.indexOf("@"));
+  return local.length <= 64 && !local.startsWith(".") && !local.endsWith(".") && !local.includes("..");
+}
+
+function textField(value, maximum) {
+  if (typeof value !== "string" || CONTROL_CHARACTERS.test(value)) return "";
+  const trimmed = value.trim();
+  return trimmed.length <= maximum ? trimmed : "";
+}
+
+function validateFields(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const service = SERVICE_LABELS.get(payload.service);
+  const company = textField(payload.company, 120);
+  const name = textField(payload.name, 80);
+  const tel = textField(payload.tel, 40).normalize("NFKC");
+  const email = textField(payload.email, 254);
+  const digits = tel.replace(/\D/g, "");
+  if (!service || !company || !name || !isEmail(email) ||
+      !/^\+?[0-9() .ー‐‑−-]+$/u.test(tel) || digits.length < 7 || digits.length > 20) return null;
+  return { service, company, name, tel, email };
+}
+
+async function readPayload(request) {
+  if (Number(request.headers.get("Content-Length")) > MAX_BODY_BYTES) throw new RangeError();
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let length = 0;
+  let json = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > MAX_BODY_BYTES) {
+        await reader.cancel().catch(() => {});
+        throw new RangeError();
+      }
+      json += decoder.decode(value, { stream: true });
+    }
+    return JSON.parse(json + decoder.decode());
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function post(url, headers, body) {
+  return fetch(url, {
+    method: "POST",
+    headers,
+    body,
+    redirect: "error",
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+  });
+}
+
+function contactSummary(contact, inquiry) {
+  return [
+    "ご案内希望のサービス: " + contact.service,
+    "会社名: " + contact.company,
+    "お名前: " + contact.name,
+    "電話番号: " + contact.tel,
+    "メールアドレス: " + contact.email,
+    "お問い合わせ内容:",
+    inquiry.trim() ? inquiry : "未記入",
+  ].join("\n");
+}
+
+async function sendMail(from, token, to, replyTo, subject, content) {
+  try {
+    const response = await post(
+      "https://graph.microsoft.com/v1.0/users/" + encodeURIComponent(from) + "/sendMail",
+      { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      JSON.stringify({
+        message: {
+          subject,
+          body: { contentType: "Text", content },
+          toRecipients: [{ emailAddress: { address: to } }],
+          replyTo: [{ emailAddress: { address: replyTo } }],
+        },
+        saveToSentItems: true,
+      }),
+    );
+    if (response.status === 202) return "accepted";
+    if (response.ok || response.status === 408 || response.status >= 500) return "delivery_unknown";
+    return "send_failed";
+  } catch {
+    // Graph may have accepted the request before the connection failed.
+    return "delivery_unknown";
+  }
+}
+
+export async function onRequest({ request, env }) {
+  if (request.method !== "POST") return reply(405, "method_not_allowed");
+  const page = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== page.origin) return reply(403, "origin_not_allowed");
+  if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return reply(415, "unsupported_media_type");
+  }
+
+  const { TENANT_ID, CLIENT_ID, CLIENT_SECRET, MAIL_FROM, MAIL_TO, TURNSTILE_SECRET_KEY } = env;
+  if (![TENANT_ID, CLIENT_ID].every(value => typeof value === "string" && value.length === 36 && GUID.test(value)) ||
+      typeof CLIENT_SECRET !== "string" || !CLIENT_SECRET.trim() ||
+      typeof TURNSTILE_SECRET_KEY !== "string" || !TURNSTILE_SECRET_KEY.trim() ||
+      !isEmail(MAIL_FROM) || !isEmail(MAIL_TO)) return reply(503, "unavailable");
+
+  let payload;
+  try {
+    payload = await readPayload(request);
+  } catch (error) {
+    return error instanceof RangeError ? reply(413, "payload_too_large") : reply(400, "invalid_input");
+  }
+  const contact = validateFields(payload);
+  if (!contact) return reply(400, "invalid_input");
+  const suppliedInquiry = payload.message === undefined ? "" : payload.message;
+  if (typeof suppliedInquiry !== "string") return reply(400, "invalid_input");
+  const inquiry = suppliedInquiry.replace(/\r\n?/g, "\n");
+  if (/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/u.test(inquiry)) {
+    return reply(400, "invalid_input");
+  }
+  if (Array.from(inquiry).length > MAX_INQUIRY_LENGTH) return reply(400, "message_too_long");
+  const turnstileToken = payload.turnstileToken;
+  if (typeof turnstileToken !== "string" || !turnstileToken.trim() || turnstileToken.length > 2048) {
+    return reply(403, "verification_failed");
+  }
+
+  try {
+    const verification = await post(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      { "Content-Type": "application/x-www-form-urlencoded" },
+      new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: turnstileToken }),
+    );
+    if (!verification.ok) return reply(503, "unavailable");
+    const result = await verification.json();
+    const errors = Array.isArray(result["error-codes"]) ? result["error-codes"] : [];
+    if (errors.some(code => ["internal-error", "missing-input-secret", "invalid-input-secret"].includes(code))) {
+      return reply(503, "unavailable");
+    }
+    if (result.success !== true || result.action !== TURNSTILE_ACTION || result.hostname !== page.hostname) {
+      return reply(403, "verification_failed");
+    }
+  } catch {
+    return reply(503, "unavailable");
+  }
+
+  let token;
+  try {
+    const response = await post(
+      "https://login.microsoftonline.com/" + TENANT_ID + "/oauth2/v2.0/token",
+      { "Content-Type": "application/x-www-form-urlencoded" },
+      new URLSearchParams({
+        client_id: CLIENT_ID,
+        client_secret: CLIENT_SECRET,
+        scope: "https://graph.microsoft.com/.default",
+        grant_type: "client_credentials",
+      }),
+    );
+    if (!response.ok) return reply(503, "unavailable");
+    const result = await response.json();
+    token = result.access_token;
+    if (typeof token !== "string" || !token || /\s/.test(token)) return reply(503, "unavailable");
+  } catch {
+    return reply(503, "unavailable");
+  }
+
+  const summary = contactSummary(contact, inquiry);
+  const notification = await sendMail(
+    MAIL_FROM, token, MAIL_TO, contact.email, "Revelknackサイトからのお問い合わせ", summary,
+  );
+  if (notification !== "accepted") return reply(502, notification);
+
+  const confirmation = [
+    contact.company,
+    contact.name + " 様",
+    "",
+    "このたびはRevelknackへお問い合わせいただき、誠にありがとうございます。",
+    "以下の内容で受け付けました。",
+    "",
+    summary,
+    "",
+    "内容を確認のうえ、担当者よりご連絡いたします。",
+    "本メールは自動送信です。",
+    "",
+    "Revelknack",
+    "https://revelknack.com/",
+  ].join("\n");
+  const confirmationResult = await sendMail(
+    MAIL_FROM, token, contact.email, MAIL_TO, "【Revelknack】お問い合わせを受け付けました", confirmation,
+  );
+  if (confirmationResult === "accepted") return reply(202, "accepted");
+  if (confirmationResult === "send_failed") return reply(202, "accepted_reply_failed");
+  return reply(202, "accepted_reply_unknown");
+}
+

@@ -1,0 +1,178 @@
+(() => {
+  const form = document.querySelector("#contact-dialog form");
+  if (!form) return;
+
+  const widget = form.querySelector("[data-turnstile-site-key]");
+  const status = form.querySelector("[role='status']");
+  const submit = form.querySelector("button[type='submit']");
+  const fields = Array.from(form.querySelectorAll("select, input, textarea"));
+  const message = form.elements.namedItem("message");
+  const messageLengthError = "お問い合わせ内容は2,000文字以内で入力してください。";
+
+  function validateMessage() {
+    const normalized = message.value.replace(/\r\n?/g, "\n");
+    message.setCustomValidity(Array.from(normalized).length > 2000 ? messageLengthError : "");
+    return normalized;
+  }
+
+  message.addEventListener("input", validateMessage);
+  const siteKey = widget.dataset.turnstileSiteKey.trim();
+  if (!siteKey) return;
+
+  const acceptanceMessages = new Map([
+    ["accepted", "お問い合わせを受け付けました。"],
+    ["accepted_reply_failed", "お問い合わせを受け付けました。確認メールは送信できませんでした。お問い合わせの再送は不要です。"],
+    ["accepted_reply_unknown", "お問い合わせを受け付けました。確認メールの送信結果を確認できませんでした。お問い合わせの再送は不要です。"],
+  ]);
+
+  let widgetId;
+  let loading = false;
+  let token = "";
+  let busy = false;
+  let accepted = false;
+
+  function updateButton() {
+    submit.disabled = busy || accepted || !token;
+    submit.textContent = busy ? "送信中…" : "送信する";
+  }
+
+  function clearToken() {
+    token = "";
+    updateButton();
+  }
+
+  function renderWidget() {
+    widgetId = window.turnstile.render(widget, {
+      sitekey: siteKey,
+      action: "contact",
+      size: "compact",
+      "response-field": false,
+      "refresh-expired": "auto",
+      "refresh-timeout": "auto",
+      callback(value) {
+        token = value;
+        updateButton();
+        if (status.dataset.phase === "verification") showStatus("確認が完了しました。");
+      },
+      "expired-callback"() {
+        clearToken();
+        if (!busy && !accepted) showStatus("確認の有効期限が切れました。再確認をお待ちください。", "verification");
+      },
+      "timeout-callback"() {
+        clearToken();
+        if (!busy && !accepted) showStatus("確認が時間切れになりました。再確認をお待ちください。", "verification");
+      },
+      "error-callback"() {
+        clearToken();
+        if (!busy && !accepted) showStatus("確認を完了できませんでした。再確認をお待ちください。", "verification");
+        return true;
+      },
+    });
+  }
+
+  function showStatus(message, phase = "") {
+    status.textContent = message;
+    status.dataset.phase = phase;
+  }
+
+  function prepareWidget() {
+    try {
+      window.turnstile.ready(() => {
+        loading = false;
+        try {
+          renderWidget();
+        } catch {
+          showStatus("確認を表示できませんでした。フォームを閉じて開き直してください。");
+        }
+      });
+    } catch {
+      loading = false;
+      showStatus("確認を表示できませんでした。フォームを閉じて開き直してください。");
+    }
+  }
+
+  function loadWidget() {
+    if (widgetId !== undefined || loading) return;
+    showStatus("送信前の確認を読み込んでいます。", "verification");
+    loading = true;
+    if (window.turnstile) {
+      prepareWidget();
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = prepareWidget;
+    script.onerror = () => {
+      loading = false;
+      script.remove();
+      showStatus("確認を読み込めませんでした。フォームを閉じて開き直してください。");
+    };
+    document.head.append(script);
+  }
+
+  document.querySelectorAll("[data-contact]").forEach(button => button.addEventListener("click", loadWidget));
+
+  form.addEventListener("input", () => {
+    if (!accepted) return;
+    accepted = false;
+    updateButton();
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const inquiry = validateMessage();
+    if (busy || !token || accepted || !form.reportValidity()) return;
+
+    const payload = Object.fromEntries(new FormData(form));
+    payload.message = inquiry;
+    payload.turnstileToken = token;
+    busy = true;
+    clearToken();
+    fields.forEach(field => { field.disabled = true; });
+    showStatus("送信しています。");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(35000),
+      });
+      const result = await response.json().catch(() => null);
+      const acceptanceMessage = response.status === 202 && result?.ok === true
+        ? acceptanceMessages.get(result.code)
+        : undefined;
+      if (acceptanceMessage) {
+        accepted = true;
+        form.reset();
+        showStatus(acceptanceMessage);
+      } else if (result?.code === "message_too_long") {
+        showStatus(messageLengthError);
+      } else if (result?.code === "invalid_input") {
+        showStatus("電話番号やメールアドレスなど、入力内容をご確認ください。");
+      } else if (result?.code === "verification_failed") {
+        showStatus("送信前の確認をやり直してから、もう一度送信してください。");
+      } else if (result?.code === "delivery_unknown" || response.status === 202) {
+        showStatus("受付結果を確認できませんでした。重複を避けるため、すぐに再送しないでください。");
+      } else {
+        showStatus("送信できませんでした。時間をおいて再度お試しください。");
+      }
+    } catch {
+      showStatus("受付結果を確認できませんでした。重複を避けるため、すぐに再送しないでください。");
+    } finally {
+      busy = false;
+      fields.forEach(field => { field.disabled = false; });
+      clearToken();
+      try {
+        window.turnstile.reset(widgetId);
+      } catch {
+        widgetId = undefined;
+        widget.replaceChildren();
+        showStatus(status.textContent + " 確認を再開するにはフォームを閉じて開き直してください。");
+      }
+    }
+  });
+})();
+
