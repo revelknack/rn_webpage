@@ -97,8 +97,10 @@ async function readPayload(request) {
 
 async function post(url, headers, body) {
   const signal = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
-  const response = await fetch(url, { method: "POST", headers, body, redirect: "error", signal });
-  return { response, signal };
+  // Workers on older compatibility dates may reject redirect: "error" before sending.
+  const response = await fetch(url, { method: "POST", headers, body, redirect: "manual", signal });
+  const isRedirect = response.status >= 300 && response.status < 400;
+  return { response, signal, isRedirect };
 }
 
 function contactSummary(contact, inquiry) {
@@ -140,7 +142,7 @@ function upstreamException(error, upstreamStatus) {
 
 async function sendMail(from, token, to, replyTo, subject, content) {
   try {
-    const { response, signal } = await post(
+    const { response, signal, isRedirect } = await post(
       "https://graph.microsoft.com/v1.0/users/" + encodeURIComponent(from) + "/sendMail",
       { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       JSON.stringify({
@@ -154,6 +156,9 @@ async function sendMail(from, token, to, replyTo, subject, content) {
       }),
     );
     if (response.status === 202) return { code: "accepted" };
+    if (isRedirect) {
+      return { code: "delivery_unknown", upstreamStatus: response.status, category: "unexpected_redirect" };
+    }
 
     const uncertain = response.ok || response.status === 408 || response.status >= 500;
     const error = await readDiagnosticJson(response, signal);
@@ -233,12 +238,15 @@ export async function onRequest({ request, env }) {
 
   let verificationStatus;
   try {
-    const { response: verification, signal } = await post(
+    const { response: verification, signal, isRedirect } = await post(
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
       { "Content-Type": "application/x-www-form-urlencoded" },
       new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: turnstileToken }),
     );
     verificationStatus = verification.status;
+    if (isRedirect) {
+      return fail(503, "unavailable", "turnstile", "unexpected_redirect", { upstreamStatus: verificationStatus });
+    }
     const result = verification.ok
       ? await verification.json()
       : await readDiagnosticJson(verification, signal);
@@ -268,7 +276,7 @@ export async function onRequest({ request, env }) {
   let token;
   let oauthStatus;
   try {
-    const { response, signal } = await post(
+    const { response, signal, isRedirect } = await post(
       "https://login.microsoftonline.com/" + TENANT_ID + "/oauth2/v2.0/token",
       { "Content-Type": "application/x-www-form-urlencoded" },
       new URLSearchParams({
@@ -279,6 +287,9 @@ export async function onRequest({ request, env }) {
       }),
     );
     oauthStatus = response.status;
+    if (isRedirect) {
+      return fail(503, "unavailable", "oauth", "unexpected_redirect", { upstreamStatus: oauthStatus });
+    }
     if (!response.ok) {
       const error = await readDiagnosticJson(response, signal);
       const providerCodes = [
