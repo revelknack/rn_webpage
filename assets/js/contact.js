@@ -24,6 +24,18 @@
     ["accepted_reply_failed", "お問い合わせを受け付けました。確認メールは送信できませんでした。お問い合わせの再送は不要です。"],
     ["accepted_reply_unknown", "お問い合わせを受け付けました。確認メールの送信結果を確認できませんでした。お問い合わせの再送は不要です。"],
   ]);
+  const sendFailedMessage = "送信できませんでした。時間をおいて再度お試しください。";
+  const rejectionMessages = new Map([
+    ["message_too_long", { status: 400, message: messageLengthError }],
+    ["invalid_input", { status: 400, message: "電話番号やメールアドレスなど、入力内容をご確認ください。" }],
+    ["verification_failed", { status: 403, message: "送信前の確認をやり直してから、もう一度送信してください。" }],
+    ["origin_not_allowed", { status: 403, message: sendFailedMessage }],
+    ["method_not_allowed", { status: 405, message: sendFailedMessage }],
+    ["payload_too_large", { status: 413, message: sendFailedMessage }],
+    ["unsupported_media_type", { status: 415, message: sendFailedMessage }],
+    ["send_failed", { status: 502, message: sendFailedMessage }],
+    ["unavailable", { status: 503, message: sendFailedMessage }],
+  ]);
 
   let widgetId;
   let loading = false;
@@ -52,19 +64,19 @@
       callback(value) {
         token = value;
         updateButton();
-        if (status.dataset.phase === "verification") showStatus("確認が完了しました。");
+        if (status.dataset.phase === "verification") showTurnstileStatus("確認が完了しました。");
       },
       "expired-callback"() {
         clearToken();
-        if (!busy && !accepted) showStatus("確認の有効期限が切れました。再確認をお待ちください。", "verification");
+        if (!busy) showTurnstileStatus("確認の有効期限が切れました。再確認をお待ちください。", "verification");
       },
       "timeout-callback"() {
         clearToken();
-        if (!busy && !accepted) showStatus("確認が時間切れになりました。再確認をお待ちください。", "verification");
+        if (!busy) showTurnstileStatus("確認が時間切れになりました。再確認をお待ちください。", "verification");
       },
       "error-callback"() {
         clearToken();
-        if (!busy && !accepted) showStatus("確認を完了できませんでした。再確認をお待ちください。", "verification");
+        if (!busy) showTurnstileStatus("確認を完了できませんでした。再確認をお待ちください。", "verification");
         return true;
       },
     });
@@ -75,25 +87,27 @@
     status.dataset.phase = phase;
   }
 
+  function showTurnstileStatus(message, phase = "") {
+    if (!accepted && status.dataset.phase !== "delivery-unknown") showStatus(message, phase);
+  }
+
+  function showUnknownReceipt() {
+    showStatus("受付結果を確認できませんでした。重複を避けるため、すぐに再送しないでください。", "delivery-unknown");
+  }
+
   function prepareWidget() {
+    // The async SDK is available after script.onload. Its ready() API rejects async loading.
+    loading = false;
     try {
-      window.turnstile.ready(() => {
-        loading = false;
-        try {
-          renderWidget();
-        } catch {
-          showStatus("確認を表示できませんでした。フォームを閉じて開き直してください。");
-        }
-      });
+      renderWidget();
     } catch {
-      loading = false;
-      showStatus("確認を表示できませんでした。フォームを閉じて開き直してください。");
+      showTurnstileStatus("確認を表示できませんでした。フォームを閉じて開き直してください。");
     }
   }
 
   function loadWidget() {
     if (widgetId !== undefined || loading) return;
-    showStatus("送信前の確認を読み込んでいます。", "verification");
+    showTurnstileStatus("送信前の確認を読み込んでいます。", "verification");
     loading = true;
     if (window.turnstile) {
       prepareWidget();
@@ -107,7 +121,7 @@
     script.onerror = () => {
       loading = false;
       script.remove();
-      showStatus("確認を読み込めませんでした。フォームを閉じて開き直してください。");
+      showTurnstileStatus("確認を読み込めませんでした。フォームを閉じて開き直してください。");
     };
     document.head.append(script);
   }
@@ -144,23 +158,18 @@
       const acceptanceMessage = response.status === 202 && result?.ok === true
         ? acceptanceMessages.get(result.code)
         : undefined;
+      const rejection = result?.ok === false ? rejectionMessages.get(result.code) : undefined;
       if (acceptanceMessage) {
         accepted = true;
         form.reset();
         showStatus(acceptanceMessage);
-      } else if (result?.code === "message_too_long") {
-        showStatus(messageLengthError);
-      } else if (result?.code === "invalid_input") {
-        showStatus("電話番号やメールアドレスなど、入力内容をご確認ください。");
-      } else if (result?.code === "verification_failed") {
-        showStatus("送信前の確認をやり直してから、もう一度送信してください。");
-      } else if (result?.code === "delivery_unknown" || response.status === 202) {
-        showStatus("受付結果を確認できませんでした。重複を避けるため、すぐに再送しないでください。");
+      } else if (rejection && response.status === rejection.status) {
+        showStatus(rejection.message);
       } else {
-        showStatus("送信できませんでした。時間をおいて再度お試しください。");
+        showUnknownReceipt();
       }
     } catch {
-      showStatus("受付結果を確認できませんでした。重複を避けるため、すぐに再送しないでください。");
+      showUnknownReceipt();
     } finally {
       busy = false;
       fields.forEach(field => { field.disabled = false; });
@@ -170,7 +179,7 @@
       } catch {
         widgetId = undefined;
         widget.replaceChildren();
-        showStatus(status.textContent + " 確認を再開するにはフォームを閉じて開き直してください。");
+        showTurnstileStatus(status.textContent + " 確認を再開するにはフォームを閉じて開き直してください。");
       }
     }
   });
