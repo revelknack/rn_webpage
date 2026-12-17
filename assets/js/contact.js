@@ -126,6 +126,39 @@
     document.head.append(script);
   }
 
+  // After a successful submission, replace the form with a short completion view
+  // and a close button. Closing the dialog brings the empty form back.
+  const dialog = form.closest("dialog");
+  const done = document.createElement("div");
+  const doneText = document.createElement("p");
+  const doneClose = document.createElement("button");
+  done.className = "contact-done";
+  done.hidden = true;
+  doneText.setAttribute("role", "status");
+  doneClose.type = "button";
+  doneClose.className = "button";
+  doneClose.textContent = "閉じる";
+  done.append(doneText, doneClose);
+  form.after(done);
+
+  function showDone(text) {
+    form.hidden = true;
+    done.hidden = false;
+    doneText.textContent = text;
+    doneClose.focus();
+  }
+
+  doneClose.addEventListener("click", () => dialog?.close());
+  dialog?.addEventListener("close", () => {
+    if (done.hidden) return;
+    done.hidden = true;
+    form.hidden = false;
+    accepted = false;
+    updateButton();
+    if (token) showStatus("");
+    else showStatus("送信前の確認を読み込んでいます。", "verification");
+  });
+
   document.querySelectorAll("[data-contact]").forEach(button => button.addEventListener("click", loadWidget));
 
   form.addEventListener("input", () => {
@@ -163,6 +196,7 @@
         accepted = true;
         form.reset();
         showStatus(acceptanceMessage);
+        showDone(acceptanceMessage);
       } else if (rejection && response.status === rejection.status) {
         showStatus(rejection.message);
       } else {

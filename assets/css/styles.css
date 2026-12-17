@@ -2533,3 +2533,16 @@ body.b3 {
     padding: 16px;
   }
 }
+
+/* Contact form: completion view shown after a successful submission. */
+.b3 .contact-done p {
+  font-size: 16px;
+  line-height: 1.8;
+}
+@media (max-width: 760px) {
+  .b3 .contact-done .button {
+    width: 100%;
+    justify-content: center;
+    padding: 16px;
+  }
+}
